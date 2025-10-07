@@ -11,6 +11,7 @@ import MockLiveServer
 
 struct ReposView: View {
     @StateObject var viewModel: ReposViewModel
+    @State private var showingAlert = false
 
     var body: some View {
         VStack {
@@ -64,6 +65,21 @@ struct ReposView: View {
             ToolbarItem(placement: .principal) {
                 Text(viewModel.organization)
                     .bold()
+            }
+            ToolbarItem(placement: .primaryAction) {
+                Button("Change org") {
+                    showingAlert.toggle()
+                }
+                .alert("", isPresented: $showingAlert) {
+                    TextField("Organization", text: $viewModel.organization)
+                    Button("OK") {
+                        Task {
+                            await viewModel.loadData()
+                        }
+                    }
+                } message: {
+                    Text("Change organization to:")
+                }
             }
         }
     }
