@@ -33,7 +33,15 @@ class ReposViewModel: ObservableObject {
     @MainActor
     func loadData() async {
         do {
-            repos = try await gitHubApi.repositoriesForOrganisation(organization)
+            let newRepos = try await gitHubApi.repositoriesForOrganisation(organization)
+
+            // remove all subscriptions just before setting the new repos
+            cancellables.forEach { cancellable in
+                cancellable.cancel()
+            }
+            cancellables.removeAll()
+
+            repos = newRepos
             try await subscribeToRepoChanges()
         } catch {
             print("Error loading repositories: \(error)")
@@ -48,9 +56,6 @@ class ReposViewModel: ObservableObject {
 
     @MainActor
     private func subscribeToRepoChanges() async throws {
-        // remove all subscriptions
-        cancellables.removeAll()
-
         // subscribe for the new ones
         for repo in repos {
             try await mockLiveServer.subscribeToRepo(repoId: repo.id, currentStars: repo.stargazersCount) { newStars in
