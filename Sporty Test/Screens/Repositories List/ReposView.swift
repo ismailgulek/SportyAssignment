@@ -47,6 +47,12 @@ struct ReposView: View {
                             viewModel.process(.repoTapped(repo))
                         }
                     }
+                    .refreshable {
+                        Task {
+                            try await Task.sleep(for: .seconds(1))
+                            await viewModel.loadData()
+                        }
+                    }
                 }
         }
         .onAppear {
