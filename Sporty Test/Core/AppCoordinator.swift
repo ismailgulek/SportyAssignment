@@ -15,12 +15,15 @@ final class AppCoordinator {
     }
 
     func start() {
-        window.rootViewController = UINavigationController(
-            rootViewController: RepositoriesViewController(
-                gitHubAPI: gitHubAPI,
-                mockLiveServer: mockLiveServer
-            )
-        )
+        let navigationController = UINavigationController()
+        let reposCoordinator = ReposCoordinator(navigationController: navigationController,
+                                                gitHubAPI: gitHubAPI,
+                                                mockLiveServer: mockLiveServer,
+                                                organization: "swiftlang")
+        navigationController.viewControllers = [reposCoordinator.toPresentable()]
+        reposCoordinator.start()
+
+        window.rootViewController = navigationController
         window.makeKeyAndVisible()
     }
 }
