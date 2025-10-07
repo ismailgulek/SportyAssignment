@@ -61,6 +61,31 @@ struct ReposViewModelTests {
         model.process(.repoTapped(mockRepos[0]))
     }
 
+    @Test func testUpdates() async throws {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [MockURLProtocol.self]
+        let mockSession = URLSession(configuration: configuration)
+
+        let model = ReposViewModel(gitHubApi: GitHubAPI(urlSession: mockSession),
+                                   mockLiveServer: MockLiveServer(),
+                                   organization: "swiftlang")
+
+        // at first repos must be empty
+        #expect(model.repos.isEmpty)
+
+        // load data
+        await model.loadData()
+
+        // get the initial start count
+        let initialStarCount = mockRepos[0].stargazersCount
+
+        try await Task.sleep(for: .seconds(1.5))
+
+        let updatedStarCount = model.repos[0].stargazersCount
+
+        #expect(updatedStarCount > initialStarCount)
+    }
+
 }
 
 /// Equatable GitHub repository
