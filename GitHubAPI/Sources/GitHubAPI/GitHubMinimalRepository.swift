@@ -14,4 +14,16 @@ public struct GitHubMinimalRepository: Sendable, Codable {
 
     /// The number of stars the repository has received.
     public let stargazersCount: Int
+
+    /// Initializer to be used with mock data
+    public init(id: Int, name: String, fullName: String, description: String?, stargazersCount: Int) {
+        self.id = id
+        self.name = name
+        self.fullName = fullName
+        self.description = description
+        self.stargazersCount = stargazersCount
+    }
 }
+
+/// Identifiable
+extension GitHubMinimalRepository: Identifiable {}
